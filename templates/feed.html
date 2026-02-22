@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Feed</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<h2>Welcome {{ session['user'] }}</h2>
+
+<img src="{{ url_for('static', filename='uploads/' + image) }}" width="150">
+
+<br><br>
+
+<a href="/logout">Logout</a>
+
+</body>
+</html>
