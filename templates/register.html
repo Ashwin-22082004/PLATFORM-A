@@ -13,56 +13,101 @@
 
 <h1 class="main-title">Platform A Registration</h1>
 
+{% if session.get('success_message') %}
+<div style="color:green; font-weight:bold; margin-bottom:15px;">
+    {{ session.get('success_message') }}
+</div>
+{% set _ = session.pop('success_message') %}
+{% endif %}
+
 <form method="POST" enctype="multipart/form-data" class="form-wrapper">
 
-<!-- LEFT SIDE (IMAGE) -->
+<!-- LEFT SIDE (PROFILE IMAGE) -->
 <div class="left-section">
 
 <div class="photo-box">
 <img id="preview" src="{{ url_for('static', filename='images/default.png') }}">
 </div>
 
+<label>Profile Image</label>
 <input type="file" name="image" accept="image/*" onchange="previewPhoto(event)" class="file-btn">
 
 </div>
 
-<!-- RIGHT SIDE (FORM) -->
+<!-- RIGHT SIDE (FORM FIELDS) -->
 <div class="right-section">
 
 <div class="grid3">
-<input name="firstname" placeholder="First Name" required>
-<input name="middlename" placeholder="Middle Name">
-<input name="lastname" placeholder="Last Name" required>
+<div>
+<label>First Name *</label>
+<input name="firstname" placeholder="Enter First Name" required>
 </div>
 
-<input name="username" placeholder="Username" required>
+<div>
+<label>Middle Name</label>
+<input name="middlename" placeholder="Enter Middle Name">
+</div>
+
+<div>
+<label>Last Name *</label>
+<input name="lastname" placeholder="Enter Last Name" required>
+</div>
+</div>
+
+<div>
+<label>Username *</label>
+<input name="username" placeholder="Choose Username" required>
+</div>
 
 <div class="grid2">
+<div>
+<label>Country Code</label>
 <select>
 <option>🇮🇳 +91</option>
 <option>🇺🇸 +1</option>
 <option>🇬🇧 +44</option>
 <option>🇦🇺 +61</option>
 </select>
-<input name="phone" placeholder="Phone Number" required>
 </div>
 
-<input name="email" type="email" placeholder="Email ID" required>
+<div>
+<label>Phone Number *</label>
+<input name="phone" placeholder="Enter Phone Number" required>
+</div>
+</div>
+
+<div>
+<label>Email Address *</label>
+<input name="email" type="email" placeholder="Enter Email Address" required>
+</div>
 
 <div class="grid2">
-<input name="password" type="password" placeholder="Password" required>
-<input name="confirm" type="password" placeholder="Confirm Password" required>
+<div>
+<label>Password *</label>
+<input name="password" type="password" placeholder="Enter Password" required>
 </div>
 
-<select name="account_type">
+<div>
+<label>Confirm Password *</label>
+<input name="confirm" type="password" placeholder="Re-enter Password" required>
+</div>
+</div>
+
+<div>
+<label>Account Type *</label>
+<select name="account_type" required>
+<option value="">Select Account Type</option>
 <option value="public">Public Account</option>
 <option value="private">Private Account</option>
 </select>
+</div>
 
-<button type="button" onclick="sendOTP()">Send OTP</button>
+<button type="button" onclick="sendOTP(event)">Send OTP</button>
+
 <div id="otpSection" class="hidden">
+<label>Enter OTP *</label>
 <input name="otpInput" id="otpInput" placeholder="Enter OTP">
-<button type="submit" onclick="return verifyOTP()">Verify & Register</button>
+<button type="submit">Verify & Register</button>
 </div>
 
 <div id="msg" class="msg"></div>

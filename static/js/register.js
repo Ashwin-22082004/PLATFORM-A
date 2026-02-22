@@ -11,12 +11,18 @@ function previewPhoto(event){
 }
 
 // SEND OTP
-function sendOTP(){
+function sendOTP(event){
 
-    const button = event.target;
-    button.disabled = true;
+    if(event){
+        event.preventDefault();
+    }
 
     const email = document.querySelector("input[name='email']").value;
+
+    if(!email){
+        alert("Enter email first");
+        return;
+    }
 
     fetch("/send_email_otp", {
         method: "POST",
@@ -27,22 +33,10 @@ function sendOTP(){
     })
     .then(res => res.text())
     .then(data => {
-        alert("OTP sent to your email");
+        alert(data);
         document.getElementById("otpSection").classList.remove("hidden");
+    })
+    .catch(err => {
+        console.error("Error:", err);
     });
-}
-
-// VERIFY OTP
-function verifyOTP(){
-
-    let entered = document.getElementById("otpInput").value;
-
-    if(entered === generatedOTP){
-        return true;
-    }else{
-        document.getElementById("msg").innerHTML =
-            "❌ Incorrect OTP";
-        document.getElementById("msg").style.color="red";
-        return false;
-    }
 }

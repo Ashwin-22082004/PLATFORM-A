@@ -27,8 +27,14 @@ def init_db():
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE,
-        password TEXT,
+        firstname TEXT NOT NULL,
+        middlename TEXT,
+        lastname TEXT NOT NULL,
+        username TEXT UNIQUE NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        phone TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL,
+        account_type TEXT NOT NULL,
         role TEXT,
         image TEXT
     )
@@ -106,34 +112,65 @@ def register():
 
     if request.method == "POST":
 
+        entered_otp = request.form.get("otpInput")
+
+        if entered_otp != session.get("otp"):
+            return "Invalid OTP"
+
+        firstname = request.form.get("firstname")
+        middlename = request.form.get("middlename")
+        lastname = request.form.get("lastname")
         username = request.form.get("username")
+        email = request.form.get("email")
+        phone = request.form.get("phone")
         password = request.form.get("password")
+        account_type = request.form.get("account_type")
 
-        # ALWAYS define file first
+        conn = sqlite3.connect(config.DATABASE)
+        cursor = conn.cursor()
+
+        # 🔐 Check duplicate email
+        cursor.execute("SELECT * FROM users WHERE email=?", (email,))
+        if cursor.fetchone():
+            conn.close()
+            return "Email already registered"
+
+        # 🔐 Check duplicate phone
+        cursor.execute("SELECT * FROM users WHERE phone=?", (phone,))
+        if cursor.fetchone():
+            conn.close()
+            return "Phone number already registered"
+
+        # 🔐 Check duplicate username
+        cursor.execute("SELECT * FROM users WHERE username=?", (username,))
+        if cursor.fetchone():
+            conn.close()
+            return "Username already exists"
+
         file = request.files.get("image")
-
         filename = "default.png"
 
         if file and file.filename != "" and allowed_file(file.filename):
             filename = secure_filename(file.filename)
             file.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
 
-        conn = sqlite3.connect(config.DATABASE)
-        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO users 
+            (firstname, middlename, lastname, username, email, phone, password, account_type, role, image)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (firstname, middlename, lastname, username, email, phone,
+              password, account_type, "user", filename))
 
-        try:
-            cursor.execute(
-                "INSERT INTO users (username, password, role, image) VALUES (?, ?, ?, ?)",
-                (username, password, "user", filename)
-            )
-            conn.commit()
-        except:
-            return "Username already exists"
-
+        conn.commit()
         conn.close()
 
-        return redirect("/login")
+        session.pop("otp", None)
+        session.pop("otp_email", None)
 
+        return render_template("success.html")
+
+    return render_template("register.html")
+    # 🔴 THIS MUST ALWAYS BE HERE
     return render_template("register.html")
 
 # LOGIN
